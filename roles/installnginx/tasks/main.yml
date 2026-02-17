@@ -1,0 +1,58 @@
+---
+
+- ansible.builtin.include_role: # create datafolders
+    name: alex.debian13.datafolders
+  vars:
+    args_datafolder_local: 
+      - name: nginx/html
+      - name: nginx/conf
+      - name: nginx/defaults
+    args_datafolder_remote:
+      - name: backup
+        service: nginx
+        mount: data-{{ prop_environment }}
+
+- name: Upload files
+  ansible.builtin.template:
+    src: "{{ item.source }}"
+    dest: "{{ item.target }}"
+    owner: "{{ prop_admin_username }}"
+    group: "{{ prop_admin_groupname }}"
+    mode: '0777'
+  loop:
+    - source: nginx.yml.j2
+      target: "/{{ prop_basename }}/docker/nginx.yml"
+    - source: nginx.backup.sh.j2
+      target: "/{{ prop_basename }}/scripts/nginx.backup.sh"
+    - source: nginx.restore.sh.j2
+      target: "/{{ prop_basename }}/scripts/nginx.restore.sh"
+    - source: nginx.init.sh.j2
+      target: "/{{ prop_basename }}/scripts/nginx.init.sh"
+    - source: default.conf.j2
+      target: "/{{ prop_basename }}/nginx/defaults/default.conf"
+    - source: index.html.j2
+      target: "/{{ prop_basename }}/nginx/defaults/index.html"
+    - source: 50x.html.j2
+      target: "/{{ prop_basename }}/nginx/defaults/50x.html"
+  vars:
+    ansible_connection: ssh
+    ansible_host: "{{ prop_ipaddress }}"
+  become: true
+
+- ansible.builtin.include_role: # docker compose
+    name: alex.debian13.dockercompose
+  vars:
+    args_run_scripts:
+      - /{{ prop_basename }}/scripts/nginx.restore.sh
+      - /{{ prop_basename }}/scripts/nginx.init.sh
+    args_docker_images:
+      - file: nginx/nginx.1.27.1.base.tar
+    args_compose_file: "/{{ prop_basename }}/docker/nginx.yml"
+
+
+
+
+
+
+
+

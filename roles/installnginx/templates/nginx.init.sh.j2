@@ -1,0 +1,14 @@
+#!/bin/bash
+
+if [ -z "$(ls -A /{{ prop_basename}}/nginx/html)" ]; then
+    cp /{{ prop_basename }}/nginx/defaults/index.html /{{ prop_basename }}/nginx/html
+    cp /{{ prop_basename }}/nginx/defaults/50x.html /{{ prop_basename }}/nginx/html
+fi
+
+if [ -z "$(ls -A /{{ prop_basename}}/nginx/conf)" ]; then
+    cp /{{ prop_basename }}/nginx/defaults/default.conf /{{ prop_basename }}/nginx/conf
+fi
+
+chmod -R 777 /{{ prop_basename }}/nginx/html
+chmod -R 777 /{{ prop_basename }}/nginx/conf
+

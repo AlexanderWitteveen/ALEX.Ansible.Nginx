@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# Remove current Nginx data directory contents
+if [ -n "$(ls -A /{{ prop_basename}}/nginx/html)" ]; then
+    rm -r -f /{{ prop_basename}}/nginx/html/*
+fi
+if [ -n "$(ls -A /{{ prop_basename}}/nginx/conf)" ]; then
+    rm -r -f /{{ prop_basename}}/nginx/conf/*
+fi
+
+# Restore latest backup of Nginx data directory
+if [ -n "$(ls -A /mnt/data-{{ prop_environment }}/nginx/{{ prop_hostname }}/backup)" ]; then
+    ls -tr /mnt/data-{{ prop_environment }}/nginx/{{ prop_hostname }}/backup | tail -n 1 | xargs -I {} unzip -o /mnt/data-{{ prop_environment }}/nginx/{{ prop_hostname }}/backup/{} -d /
+fi

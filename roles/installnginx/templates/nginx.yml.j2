@@ -1,0 +1,19 @@
+name: nginx
+
+services:
+  nginx:
+    image: alex/nginx:base
+    pull_policy: never
+    environment:
+      - NGINX_HOST={{ prop_vm_network[0].dns[1].name }}.{{ prop_vm_network[0].dns[1].domain }}
+      - NGINX_PORT=80
+    ports:
+      - "8080:80"
+    volumes:
+      - type: bind
+        source: /{{ prop_basename }}/nginx/html
+        target: /usr/share/nginx/html
+      - type: bind
+        source: /{{ prop_basename }}/nginx/conf
+        target: /etc/nginx/conf.d
+    restart: unless-stopped
